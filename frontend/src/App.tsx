@@ -1,121 +1,149 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useState } from 'react';
+import type { Ingredient, IngredientState, Recipe, View } from './types';
+import { initialIngredients, initialRecipes } from './data/mockData';
+import { KitchenHome } from './components/KitchenHome';
+import { RecipeDetail } from './components/RecipeDetail';
+import { AddRecipe } from './components/AddRecipe';
+import { FridgeSearch } from './components/FridgeSearch';
+import { BrowseRecipes } from './components/BrowseRecipes';
+import { BottomSheet } from './components/BottomSheet';
+
+const norm = (s: string) => s.trim().toLowerCase();
+
+function nextState(s: IngredientState): IngredientState {
+  const order: IngredientState[] = ['in_stock', 'low', 'use_soon', 'out'];
+  const i = order.indexOf(s);
+  if (i === -1) return 'in_stock';
+  return order[(i + 1) % order.length];
+}
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [view, setView] = useState<View>({ name: 'home' });
+  const [ingredients, setIngredients] = useState<Ingredient[]>(initialIngredients);
+  const [recipes, setRecipes] = useState<Recipe[]>(initialRecipes);
+  const [openIngId, setOpenIngId] = useState<string | null>(null);
+
+  function addIngredient(name: string): 'added' | 'restocked' | 'exists' | null {
+    const n = norm(name);
+    if (!n) return null;
+    const existing = ingredients.find((i) => norm(i.name) === n);
+    if (existing) {
+      if (existing.state === 'out' || existing.state === 'excluded') {
+        setIngredients((prev) =>
+          prev.map((i) =>
+            i.id === existing.id ? { ...i, state: 'in_stock' } : i
+          )
+        );
+        return 'restocked';
+      }
+      return 'exists';
+    }
+    const id = 'u' + Math.random().toString(36).slice(2, 9);
+    const display = name.trim().charAt(0).toUpperCase() + name.trim().slice(1);
+    setIngredients((prev) => [...prev, { id, name: display, state: 'in_stock' }]);
+    return 'added';
+  }
+
+  function cycleState(id: string) {
+    setIngredients((prev) =>
+      prev.map((i) => (i.id === id ? { ...i, state: nextState(i.state) } : i))
+    );
+  }
+
+  function setState(id: string, state: IngredientState) {
+    setIngredients((prev) =>
+      prev.map((i) => (i.id === id ? { ...i, state } : i))
+    );
+  }
+
+  function removeIngredient(id: string) {
+    setIngredients((prev) => prev.filter((i) => i.id !== id));
+    setOpenIngId(null);
+  }
+
+  function addMissingToBuy(name: string) {
+    const n = norm(name);
+    const existing = ingredients.find((i) => norm(i.name) === n);
+    if (existing) {
+      setState(existing.id, 'out');
+    } else {
+      const id = 'u' + Math.random().toString(36).slice(2, 9);
+      const display = name.charAt(0).toUpperCase() + name.slice(1);
+      setIngredients((prev) => [...prev, { id, name: display, state: 'out' }]);
+    }
+  }
+
+  function saveRecipe(r: Omit<Recipe, 'id'>) {
+    const id = 'r' + Math.random().toString(36).slice(2, 9);
+    setRecipes((prev) => [{ ...r, id }, ...prev]);
+    setView({ name: 'home' });
+  }
+
+  const activeRecipe =
+    view.name === 'recipe' ? recipes.find((r) => r.id === view.id) : null;
+
+  const openIngredient = openIngId
+    ? ingredients.find((i) => i.id === openIngId) ?? null
+    : null;
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      {view.name === 'home' && (
+        <KitchenHome
+          ingredients={ingredients}
+          recipes={recipes}
+          onOpenRecipe={(id) => setView({ name: 'recipe', id })}
+          onAddIngredient={addIngredient}
+          onCycleState={cycleState}
+          onOpenIngredient={(id) => setOpenIngId(id)}
+          onOpenAddRecipe={() => setView({ name: 'add-recipe' })}
+          onOpenFridgeSearch={() => setView({ name: 'fridge-search' })}
+          onOpenBrowse={() => setView({ name: 'browse' })}
+        />
+      )}
+      {view.name === 'recipe' && activeRecipe && (
+        <RecipeDetail
+          recipe={activeRecipe}
+          ingredients={ingredients}
+          onBack={() => setView({ name: 'home' })}
+          onAddMissingToBuy={addMissingToBuy}
+        />
+      )}
+      {view.name === 'add-recipe' && (
+        <AddRecipe
+          onBack={() => setView({ name: 'home' })}
+          onSave={saveRecipe}
+        />
+      )}
+      {view.name === 'fridge-search' && (
+        <FridgeSearch
+          recipes={recipes}
+          onBack={() => setView({ name: 'home' })}
+          onOpenRecipe={(id) => setView({ name: 'recipe', id })}
+        />
+      )}
+      {view.name === 'browse' && (
+        <BrowseRecipes
+          recipes={recipes}
+          ingredients={ingredients}
+          onBack={() => setView({ name: 'home' })}
+          onOpenRecipe={(id) => setView({ name: 'recipe', id })}
+        />
+      )}
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      <BottomSheet
+        ingredient={openIngredient}
+        recipes={recipes}
+        onClose={() => setOpenIngId(null)}
+        onSetState={setState}
+        onRemove={removeIngredient}
+        onOpenRecipe={(id) => {
+          setOpenIngId(null);
+          setView({ name: 'recipe', id });
+        }}
+      />
     </>
-  )
+  );
 }
 
-export default App
+export default App;
