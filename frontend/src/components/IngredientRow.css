@@ -29,7 +29,9 @@
   height: 9px;
   border-radius: 50%;
   background: var(--divider);
-  transition: transform 180ms ease, background 180ms ease;
+  transition:
+    transform 180ms ease,
+    background 180ms ease;
 }
 
 .ing__mark:hover .ing__dot {

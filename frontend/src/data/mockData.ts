@@ -1,9 +1,23 @@
-import type { Ingredient, Recipe } from '../types';
+import type { Ingredient, Recipe } from '../types'
 
 export const initialIngredients: Ingredient[] = [
   { id: 'i1', name: 'Eggs', state: 'in_stock', category: 'dairy', amount: '6 left' },
-  { id: 'i2', name: 'Spinach', state: 'use_soon', category: 'produce', useByDays: 1, amount: 'half a bag' },
-  { id: 'i3', name: 'Yogurt', state: 'use_soon', category: 'dairy', useByDays: 2, amount: 'small tub' },
+  {
+    id: 'i2',
+    name: 'Spinach',
+    state: 'use_soon',
+    category: 'produce',
+    useByDays: 1,
+    amount: 'half a bag',
+  },
+  {
+    id: 'i3',
+    name: 'Yogurt',
+    state: 'use_soon',
+    category: 'dairy',
+    useByDays: 2,
+    amount: 'small tub',
+  },
   { id: 'i4', name: 'Tomatoes', state: 'in_stock', category: 'produce', amount: '3' },
   { id: 'i5', name: 'Onion', state: 'in_stock', category: 'produce', amount: '2' },
   { id: 'i6', name: 'Garlic', state: 'in_stock', category: 'produce' },
@@ -17,18 +31,26 @@ export const initialIngredients: Ingredient[] = [
   { id: 'i14', name: 'Cheddar', state: 'low', category: 'dairy', amount: 'small piece' },
   { id: 'i15', name: 'Milk', state: 'in_stock', category: 'dairy' },
   { id: 'i16', name: 'Butter', state: 'low', category: 'dairy' },
-  { id: 'i17', name: 'Bread', state: 'use_soon', category: 'pantry', useByDays: 2, amount: '4 slices' },
+  {
+    id: 'i17',
+    name: 'Bread',
+    state: 'use_soon',
+    category: 'pantry',
+    useByDays: 2,
+    amount: '4 slices',
+  },
   { id: 'i18', name: 'Lemon', state: 'out', category: 'produce' },
   { id: 'i19', name: 'Tortillas', state: 'out', category: 'pantry' },
   { id: 'i20', name: 'Paprika', state: 'out', category: 'pantry' },
   { id: 'i21', name: 'Mushrooms', state: 'excluded', category: 'produce' },
-];
+]
 
 export const initialRecipes: Recipe[] = [
   {
     id: 'r1',
     title: 'Shakshuka',
-    description: 'Eggs poached in a warm tomato and pepper sauce. A dorm classic for one pan, big flavor.',
+    description:
+      'Eggs poached in a warm tomato and pepper sauce. A dorm classic for one pan, big flavor.',
     timeMinutes: 25,
     effort: 'easy',
     author: 'DormChef',
@@ -126,7 +148,8 @@ export const initialRecipes: Recipe[] = [
   {
     id: 'r5',
     title: 'Eggy bread',
-    description: 'Bread soaked in egg and milk, pan-fried until golden. For bread that is on its last day.',
+    description:
+      'Bread soaked in egg and milk, pan-fried until golden. For bread that is on its last day.',
     timeMinutes: 10,
     effort: 'easy',
     author: 'DormChef',
@@ -185,4 +208,4 @@ export const initialRecipes: Recipe[] = [
       'Cut into quarters.',
     ],
   },
-];
+]
