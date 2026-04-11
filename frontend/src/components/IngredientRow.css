@@ -1,0 +1,119 @@
+.ing {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 46px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--divider);
+  border-bottom-style: dashed;
+  border-color: rgba(216, 204, 189, 0.6);
+}
+
+.ing:last-child {
+  border-bottom: none;
+}
+
+.ing__mark {
+  width: 22px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: -2px;
+}
+
+.ing__dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--divider);
+  transition:
+    transform 180ms ease,
+    background 180ms ease;
+}
+
+.ing__mark:hover .ing__dot {
+  transform: scale(1.25);
+}
+
+.ing__dot--in_stock {
+  background: var(--olive);
+}
+.ing__dot--low {
+  background: var(--mustard);
+}
+.ing__dot--use_soon {
+  background: var(--terracotta);
+}
+.ing__dot--out {
+  background: transparent;
+  border: 1px solid var(--clay);
+}
+.ing__dot--excluded {
+  background: transparent;
+  border: 1px dashed var(--clay);
+}
+
+.ing__body {
+  text-align: left;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  padding: 4px 0;
+}
+
+.ing__name {
+  font-size: 16px;
+  color: var(--cocoa);
+  font-weight: 400;
+  letter-spacing: 0.002em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ing__note {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--clay);
+  font-variation-settings: 'SOFT' 80;
+  flex-shrink: 0;
+}
+
+.ing__state {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--clay);
+  padding-left: 10px;
+  border-left: 2px solid var(--divider);
+  line-height: 1.1;
+}
+
+.ing__state--use_soon {
+  color: var(--terracotta);
+  border-left-color: var(--terracotta);
+}
+
+.ing__state--low {
+  color: #a8872e;
+  border-left-color: var(--mustard);
+}
+
+.ing__state--out,
+.ing__state--excluded {
+  opacity: 0.7;
+}
+
+.ing--excluded .ing__name,
+.ing--out .ing__name {
+  color: var(--clay);
+  text-decoration: line-through;
+  text-decoration-color: var(--divider);
+  text-decoration-thickness: 1px;
+}
