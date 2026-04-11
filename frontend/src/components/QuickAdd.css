@@ -1,0 +1,82 @@
+.qa__form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--steam);
+  border-radius: var(--r-input);
+  border: 1px solid var(--divider);
+  transition:
+    border-color 180ms ease,
+    background 180ms ease;
+}
+
+.qa__form:focus-within {
+  border-color: var(--terracotta);
+  background: #fff;
+}
+
+.qa__plus {
+  color: var(--clay);
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 400;
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.qa__input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+  color: var(--cocoa);
+  padding: 0;
+  min-width: 0;
+}
+
+.qa__input::placeholder {
+  color: var(--clay);
+  opacity: 0.8;
+}
+
+.qa__go {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--terracotta);
+  padding: 4px 0;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.qa__sugs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: var(--sp-4);
+  padding: 0 var(--sp-2);
+}
+
+.qa__sug {
+  font-size: 13px;
+  color: var(--clay);
+  padding: 2px 0;
+  position: relative;
+  transition: color 160ms ease;
+}
+
+.qa__sug::before {
+  content: '+ ';
+  color: var(--divider);
+}
+
+.qa__sug:hover {
+  color: var(--terracotta);
+}
+
+.qa__sug:hover::before {
+  color: var(--terracotta);
+}
