@@ -1,15 +1,15 @@
-import { useEffect } from 'react';
-import type { Ingredient, IngredientState, Recipe } from '../types';
-import './BottomSheet.css';
+import { useEffect } from 'react'
+import type { Ingredient, IngredientState, Recipe } from '../types'
+import './BottomSheet.css'
 
 type Props = {
-  ingredient: Ingredient | null;
-  recipes: Recipe[];
-  onClose: () => void;
-  onSetState: (id: string, state: IngredientState) => void;
-  onRemove: (id: string) => void;
-  onOpenRecipe: (id: string) => void;
-};
+  ingredient: Ingredient | null
+  recipes: Recipe[]
+  onClose: () => void
+  onSetState: (id: string, state: IngredientState) => void
+  onRemove: (id: string) => void
+  onOpenRecipe: (id: string) => void
+}
 
 const STATES: { value: IngredientState; label: string; hint: string }[] = [
   { value: 'in_stock', label: 'In stock', hint: 'have plenty' },
@@ -17,9 +17,9 @@ const STATES: { value: IngredientState; label: string; hint: string }[] = [
   { value: 'use_soon', label: 'Use soon', hint: 'a day or two' },
   { value: 'out', label: 'Out', hint: 'move to buy' },
   { value: 'excluded', label: 'Skip', hint: 'hide from recipes' },
-];
+]
 
-const norm = (s: string) => s.trim().toLowerCase();
+const norm = (s: string) => s.trim().toLowerCase()
 
 export function BottomSheet({
   ingredient,
@@ -31,32 +31,27 @@ export function BottomSheet({
 }: Props) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onClose()
     }
-    if (ingredient) window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [ingredient, onClose]);
+    if (ingredient) window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [ingredient, onClose])
 
-  if (!ingredient) return null;
+  if (!ingredient) return null
 
   const used = recipes.filter((r) =>
-    r.ingredients.some((i) => norm(i.name) === norm(ingredient.name))
-  );
+    r.ingredients.some((i) => norm(i.name) === norm(ingredient.name)),
+  )
 
   return (
     <div className="bs" onClick={onClose} role="dialog" aria-modal="true">
-      <div
-        className="bs__sheet"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="bs__sheet" onClick={(e) => e.stopPropagation()}>
         <div className="bs__handle" aria-hidden="true" />
         <header className="bs__hdr">
           <div>
             <h2 className="bs__eyebrow">Ingredient</h2>
             <h3 className="bs__title">{ingredient.name}</h3>
-            {ingredient.amount && (
-              <p className="bs__amount">{ingredient.amount}</p>
-            )}
+            {ingredient.amount && <p className="bs__amount">{ingredient.amount}</p>}
           </div>
           <button className="bs__close" onClick={onClose} aria-label="Close">
             ×
@@ -95,7 +90,7 @@ export function BottomSheet({
                     <button
                       className="bs__usedbtn"
                       onClick={() => {
-                        onOpenRecipe(r.id);
+                        onOpenRecipe(r.id)
                       }}
                     >
                       <span>{r.title}</span>
@@ -118,5 +113,5 @@ export function BottomSheet({
         </div>
       </div>
     </div>
-  );
+  )
 }

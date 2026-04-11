@@ -6,7 +6,9 @@
   background: var(--steam);
   border-radius: var(--r-input);
   border: 1px solid var(--divider);
-  transition: border-color 180ms ease, background 180ms ease;
+  transition:
+    border-color 180ms ease,
+    background 180ms ease;
 }
 
 .qa__form:focus-within {

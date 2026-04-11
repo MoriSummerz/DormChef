@@ -1,27 +1,33 @@
-import type { MatchResult } from '../types';
-import './RecipeRow.css';
+import type { MatchResult } from '../types'
+import './RecipeRow.css'
 
 type Props = {
-  match: MatchResult;
-  onOpen: () => void;
-  emphasize?: boolean;
-};
+  match: MatchResult
+  onOpen: () => void
+  emphasize?: boolean
+}
 
 export function RecipeRow({ match, onOpen, emphasize }: Props) {
-  const { recipe, missing, matchPct, usesSoonItems } = match;
-  const pct = Math.round(matchPct * 100);
+  const { recipe, missing, matchPct, usesSoonItems } = match
+  const pct = Math.round(matchPct * 100)
 
-  let matchWord = 'Ready';
-  if (missing.length === 1) matchWord = 'Missing 1';
-  else if (missing.length === 2) matchWord = 'Missing 2';
-  else if (missing.length > 2) matchWord = `Missing ${missing.length}`;
+  let matchWord = 'Ready'
+  if (missing.length === 1) matchWord = 'Missing 1'
+  else if (missing.length === 2) matchWord = 'Missing 2'
+  else if (missing.length > 2) matchWord = `Missing ${missing.length}`
 
   const reason =
     usesSoonItems.length > 0
-      ? `Good rescue for ${usesSoonItems.slice(0, 2).map((s) => s.toLowerCase()).join(' and ')}`
+      ? `Good rescue for ${usesSoonItems
+          .slice(0, 2)
+          .map((s) => s.toLowerCase())
+          .join(' and ')}`
       : missing.length > 0
-        ? `needs ${missing.slice(0, 2).map((m) => m.toLowerCase()).join(', ')}`
-        : null;
+        ? `needs ${missing
+            .slice(0, 2)
+            .map((m) => m.toLowerCase())
+            .join(', ')}`
+        : null
 
   return (
     <li className={`rec ${emphasize ? 'rec--emphasize' : ''}`}>
@@ -44,5 +50,5 @@ export function RecipeRow({ match, onOpen, emphasize }: Props) {
         </div>
       </button>
     </li>
-  );
+  )
 }

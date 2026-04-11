@@ -1,45 +1,43 @@
-import { useMemo, useState } from 'react';
-import type { Recipe } from '../types';
-import { matchRecipes } from '../lib/match';
-import { RecipeRow } from './RecipeRow';
-import './FridgeSearch.css';
+import { useMemo, useState } from 'react'
+import type { Recipe } from '../types'
+import { matchRecipes } from '../lib/match'
+import { RecipeRow } from './RecipeRow'
+import './FridgeSearch.css'
 
 type Props = {
-  recipes: Recipe[];
-  onBack: () => void;
-  onOpenRecipe: (id: string) => void;
-};
+  recipes: Recipe[]
+  onBack: () => void
+  onOpenRecipe: (id: string) => void
+}
 
 export function FridgeSearch({ recipes, onBack, onOpenRecipe }: Props) {
-  const [input, setInput] = useState('');
-  const [items, setItems] = useState<string[]>([]);
+  const [input, setInput] = useState('')
+  const [items, setItems] = useState<string[]>([])
 
   function addItem(name: string) {
-    const n = name.trim();
-    if (!n) return;
-    if (items.some((i) => i.toLowerCase() === n.toLowerCase())) return;
-    setItems((prev) => [...prev, n]);
-    setInput('');
+    const n = name.trim()
+    if (!n) return
+    if (items.some((i) => i.toLowerCase() === n.toLowerCase())) return
+    setItems((prev) => [...prev, n])
+    setInput('')
   }
 
   function removeItem(name: string) {
-    setItems((prev) => prev.filter((i) => i !== name));
+    setItems((prev) => prev.filter((i) => i !== name))
   }
 
   const results = useMemo(() => {
-    if (items.length === 0) return [];
+    if (items.length === 0) return []
     const pseudo = items.map((name, idx) => ({
       id: `f${idx}`,
       name,
       state: 'in_stock' as const,
-    }));
-    return matchRecipes(recipes, pseudo).slice(0, 12);
-  }, [recipes, items]);
+    }))
+    return matchRecipes(recipes, pseudo).slice(0, 12)
+  }, [recipes, items])
 
-  const ready = results.filter((r) => r.missing.length === 0);
-  const almost = results.filter(
-    (r) => r.missing.length >= 1 && r.missing.length <= 2
-  );
+  const ready = results.filter((r) => r.missing.length === 0)
+  const almost = results.filter((r) => r.missing.length >= 1 && r.missing.length <= 2)
 
   return (
     <div className="fs">
@@ -55,8 +53,8 @@ export function FridgeSearch({ recipes, onBack, onOpenRecipe }: Props) {
           What's in <em>your fridge</em> right now?
         </h1>
         <p className="fs__lede">
-          Type a handful of things. We'll tell you what you can make and what
-          you're one trip away from.
+          Type a handful of things. We'll tell you what you can make and what you're one trip away
+          from.
         </p>
       </header>
 
@@ -66,8 +64,8 @@ export function FridgeSearch({ recipes, onBack, onOpenRecipe }: Props) {
         <form
           className="fs__form"
           onSubmit={(e) => {
-            e.preventDefault();
-            addItem(input);
+            e.preventDefault()
+            addItem(input)
           }}
         >
           <input
@@ -87,10 +85,7 @@ export function FridgeSearch({ recipes, onBack, onOpenRecipe }: Props) {
             {items.map((it) => (
               <li key={it} className="fs__chip">
                 <span>{it.toLowerCase()}</span>
-                <button
-                  onClick={() => removeItem(it)}
-                  aria-label={`Remove ${it}`}
-                >
+                <button onClick={() => removeItem(it)} aria-label={`Remove ${it}`}>
                   ×
                 </button>
               </li>
@@ -152,15 +147,12 @@ export function FridgeSearch({ recipes, onBack, onOpenRecipe }: Props) {
             <>
               <div className="rule-faint" />
               <div className="fs__empty">
-                <p>
-                  Nothing matches yet. Try adding a few staples — pasta, rice,
-                  eggs, or onion.
-                </p>
+                <p>Nothing matches yet. Try adding a few staples — pasta, rice, eggs, or onion.</p>
               </div>
             </>
           )}
         </>
       )}
     </div>
-  );
+  )
 }

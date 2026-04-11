@@ -1,57 +1,49 @@
-import { useState } from 'react';
-import type { Recipe, RecipeIngredient } from '../types';
-import './AddRecipe.css';
+import { useState } from 'react'
+import type { Recipe, RecipeIngredient } from '../types'
+import './AddRecipe.css'
 
 type Props = {
-  onBack: () => void;
-  onSave: (
-    recipe: Omit<Recipe, 'id'>
-  ) => void;
-};
+  onBack: () => void
+  onSave: (recipe: Omit<Recipe, 'id'>) => void
+}
 
 export function AddRecipe({ onBack, onSave }: Props) {
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [timeMinutes, setTimeMinutes] = useState('20');
-  const [effort, setEffort] = useState<Recipe['effort']>('easy');
-  const [ingredients, setIngredients] = useState<RecipeIngredient[]>([
-    { name: '' },
-  ]);
-  const [steps, setSteps] = useState<string[]>(['']);
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
+  const [timeMinutes, setTimeMinutes] = useState('20')
+  const [effort, setEffort] = useState<Recipe['effort']>('easy')
+  const [ingredients, setIngredients] = useState<RecipeIngredient[]>([{ name: '' }])
+  const [steps, setSteps] = useState<string[]>([''])
 
   function updateIngredient(i: number, patch: Partial<RecipeIngredient>) {
-    setIngredients((prev) =>
-      prev.map((p, idx) => (idx === i ? { ...p, ...patch } : p))
-    );
+    setIngredients((prev) => prev.map((p, idx) => (idx === i ? { ...p, ...patch } : p)))
   }
 
   function addIngredient() {
-    setIngredients((prev) => [...prev, { name: '' }]);
+    setIngredients((prev) => [...prev, { name: '' }])
   }
 
   function removeIngredient(i: number) {
-    setIngredients((prev) => prev.filter((_, idx) => idx !== i));
+    setIngredients((prev) => prev.filter((_, idx) => idx !== i))
   }
 
   function updateStep(i: number, value: string) {
-    setSteps((prev) => prev.map((s, idx) => (idx === i ? value : s)));
+    setSteps((prev) => prev.map((s, idx) => (idx === i ? value : s)))
   }
 
   function addStep() {
-    setSteps((prev) => [...prev, '']);
+    setSteps((prev) => [...prev, ''])
   }
 
   function removeStep(i: number) {
-    setSteps((prev) => prev.filter((_, idx) => idx !== i));
+    setSteps((prev) => prev.filter((_, idx) => idx !== i))
   }
 
   const canSave =
-    title.trim() &&
-    ingredients.some((i) => i.name.trim()) &&
-    steps.some((s) => s.trim());
+    title.trim() && ingredients.some((i) => i.name.trim()) && steps.some((s) => s.trim())
 
   function handleSave() {
-    if (!canSave) return;
+    if (!canSave) return
     onSave({
       title: title.trim(),
       description: description.trim(),
@@ -60,7 +52,7 @@ export function AddRecipe({ onBack, onSave }: Props) {
       ingredients: ingredients.filter((i) => i.name.trim()),
       steps: steps.filter((s) => s.trim()),
       author: 'You',
-    });
+    })
   }
 
   return (
@@ -79,8 +71,7 @@ export function AddRecipe({ onBack, onSave }: Props) {
           your kitchen.
         </h1>
         <p className="ar__lede">
-          Keep it honest. If you made it in 15 minutes with what was on the shelf,
-          say so.
+          Keep it honest. If you made it in 15 minutes with what was on the shelf, say so.
         </p>
       </header>
 
@@ -198,11 +189,7 @@ export function AddRecipe({ onBack, onSave }: Props) {
                 onChange={(e) => updateStep(i, e.target.value)}
               />
               {steps.length > 1 && (
-                <button
-                  className="ar__remove"
-                  onClick={() => removeStep(i)}
-                  aria-label="Remove"
-                >
+                <button className="ar__remove" onClick={() => removeStep(i)} aria-label="Remove">
                   ×
                 </button>
               )}
@@ -214,14 +201,10 @@ export function AddRecipe({ onBack, onSave }: Props) {
       <div className="rule-faint" />
 
       <div className="ar__foot">
-        <button
-          className="ar__save"
-          onClick={handleSave}
-          disabled={!canSave}
-        >
+        <button className="ar__save" onClick={handleSave} disabled={!canSave}>
           Save to the book
         </button>
       </div>
     </div>
-  );
+  )
 }

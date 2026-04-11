@@ -19,7 +19,9 @@
   padding: 6px 0;
 }
 
-.ar__back:hover { color: var(--cocoa); }
+.ar__back:hover {
+  color: var(--cocoa);
+}
 
 .ar__eyebrow {
   font-size: 11px;
@@ -37,7 +39,9 @@
   font-family: var(--display);
   font-size: 40px;
   font-weight: 400;
-  font-variation-settings: 'SOFT' 20, 'WONK' 1;
+  font-variation-settings:
+    'SOFT' 20,
+    'WONK' 1;
   line-height: 1.04;
   letter-spacing: -0.015em;
   color: var(--cocoa);
@@ -83,7 +87,9 @@
   margin-bottom: var(--sp-4);
 }
 
-.ar__field:last-child { margin-bottom: 0; }
+.ar__field:last-child {
+  margin-bottom: 0;
+}
 
 .ar__field--half {
   flex: 1;
@@ -111,7 +117,9 @@
   border-radius: var(--r-input);
   padding: 12px 14px;
   outline: none;
-  transition: border-color 160ms ease, background 160ms ease;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
 }
 
 .ar__input:focus {
@@ -172,7 +180,9 @@
   color: var(--clay);
   padding: 8px 6px;
   border-radius: 10px;
-  transition: background 160ms ease, color 160ms ease;
+  transition:
+    background 160ms ease,
+    color 160ms ease;
   font-weight: 500;
 }
 
@@ -237,7 +247,9 @@
   font-size: 18px;
   line-height: 1;
   flex-shrink: 0;
-  transition: background 160ms ease, color 160ms ease;
+  transition:
+    background 160ms ease,
+    color 160ms ease;
 }
 
 .ar__remove:hover {
@@ -259,7 +271,9 @@
   font-size: 16px;
   font-weight: 500;
   letter-spacing: 0.005em;
-  transition: background 180ms ease, transform 180ms ease;
+  transition:
+    background 180ms ease,
+    transform 180ms ease;
 }
 
 .ar__save:hover:not(:disabled) {

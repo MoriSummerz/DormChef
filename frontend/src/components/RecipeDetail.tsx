@@ -1,47 +1,38 @@
-import type { Ingredient, Recipe } from '../types';
-import './RecipeDetail.css';
+import type { Ingredient, Recipe } from '../types'
+import './RecipeDetail.css'
 
 type Props = {
-  recipe: Recipe;
-  ingredients: Ingredient[];
-  onBack: () => void;
-  onAddMissingToBuy: (name: string) => void;
-};
+  recipe: Recipe
+  ingredients: Ingredient[]
+  onBack: () => void
+  onAddMissingToBuy: (name: string) => void
+}
 
-const norm = (s: string) => s.trim().toLowerCase();
-const STAPLES = new Set(['salt', 'pepper', 'water']);
+const norm = (s: string) => s.trim().toLowerCase()
+const STAPLES = new Set(['salt', 'pepper', 'water'])
 
-export function RecipeDetail({
-  recipe,
-  ingredients,
-  onBack,
-  onAddMissingToBuy,
-}: Props) {
-  const have = new Map<string, Ingredient>();
+export function RecipeDetail({ recipe, ingredients, onBack, onAddMissingToBuy }: Props) {
+  const have = new Map<string, Ingredient>()
   for (const i of ingredients) {
-    if (i.state !== 'out' && i.state !== 'excluded') have.set(norm(i.name), i);
+    if (i.state !== 'out' && i.state !== 'excluded') have.set(norm(i.name), i)
   }
 
-  const required = recipe.ingredients.filter((r) => !r.optional);
+  const required = recipe.ingredients.filter((r) => !r.optional)
   const have_list = recipe.ingredients.filter(
-    (r) => have.has(norm(r.name)) || STAPLES.has(norm(r.name))
-  );
-  const missing_list = required.filter(
-    (r) => !have.has(norm(r.name)) && !STAPLES.has(norm(r.name))
-  );
+    (r) => have.has(norm(r.name)) || STAPLES.has(norm(r.name)),
+  )
+  const missing_list = required.filter((r) => !have.has(norm(r.name)) && !STAPLES.has(norm(r.name)))
 
   const useSoonMatches = recipe.ingredients.filter((r) => {
-    const h = have.get(norm(r.name));
-    return h?.state === 'use_soon';
-  });
+    const h = have.get(norm(r.name))
+    return h?.state === 'use_soon'
+  })
 
   const pct = Math.round(
-    (required.filter(
-      (r) => have.has(norm(r.name)) || STAPLES.has(norm(r.name))
-    ).length /
+    (required.filter((r) => have.has(norm(r.name)) || STAPLES.has(norm(r.name))).length /
       required.length) *
-      100
-  );
+      100,
+  )
 
   const whyLine =
     useSoonMatches.length > 0
@@ -54,7 +45,7 @@ export function RecipeDetail({
             .slice(0, 3)
             .map((h) => h.name.toLowerCase())
             .join(', ')}.`
-        : null;
+        : null
 
   return (
     <article className="rd">
@@ -63,9 +54,7 @@ export function RecipeDetail({
           <span aria-hidden="true">←</span>
           <span>Kitchen</span>
         </button>
-        <span className="rd__eyebrow">
-          {recipe.tags?.[0] ?? recipe.effort}
-        </span>
+        <span className="rd__eyebrow">{recipe.tags?.[0] ?? recipe.effort}</span>
       </div>
 
       <header className="rd__hdr">
@@ -111,9 +100,7 @@ export function RecipeDetail({
                 ✓
               </span>
               <span className="rd__itemname">{r.name.toLowerCase()}</span>
-              {r.amount && (
-                <span className="rd__itemamount">{r.amount}</span>
-              )}
+              {r.amount && <span className="rd__itemamount">{r.amount}</span>}
             </li>
           ))}
         </ul>
@@ -131,13 +118,8 @@ export function RecipeDetail({
                     —
                   </span>
                   <span className="rd__itemname">{r.name.toLowerCase()}</span>
-                  {r.amount && (
-                    <span className="rd__itemamount">{r.amount}</span>
-                  )}
-                  <button
-                    className="rd__buy"
-                    onClick={() => onAddMissingToBuy(r.name)}
-                  >
+                  {r.amount && <span className="rd__itemamount">{r.amount}</span>}
+                  <button className="rd__buy" onClick={() => onAddMissingToBuy(r.name)}>
                     add to buy
                   </button>
                 </li>
@@ -176,5 +158,5 @@ export function RecipeDetail({
 
       <div className="rd__foot" />
     </article>
-  );
+  )
 }

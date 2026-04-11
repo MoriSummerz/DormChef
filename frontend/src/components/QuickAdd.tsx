@@ -1,20 +1,20 @@
-import { useState } from 'react';
-import './QuickAdd.css';
+import { useState } from 'react'
+import './QuickAdd.css'
 
-const SUGGESTED = ['Eggs', 'Yogurt', 'Spinach', 'Tomato', 'Pasta', 'Rice', 'Onion', 'Cheddar'];
+const SUGGESTED = ['Eggs', 'Yogurt', 'Spinach', 'Tomato', 'Pasta', 'Rice', 'Onion', 'Cheddar']
 
 type Props = {
-  onAdd: (name: string) => void;
-};
+  onAdd: (name: string) => void
+}
 
 export function QuickAdd({ onAdd }: Props) {
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState('')
 
   function submit(name: string) {
-    const n = name.trim();
-    if (!n) return;
-    onAdd(n);
-    setValue('');
+    const n = name.trim()
+    if (!n) return
+    onAdd(n)
+    setValue('')
   }
 
   return (
@@ -22,11 +22,13 @@ export function QuickAdd({ onAdd }: Props) {
       <form
         className="qa__form"
         onSubmit={(e) => {
-          e.preventDefault();
-          submit(value);
+          e.preventDefault()
+          submit(value)
         }}
       >
-        <span className="qa__plus" aria-hidden="true">＋</span>
+        <span className="qa__plus" aria-hidden="true">
+          ＋
+        </span>
         <input
           className="qa__input"
           type="text"
@@ -36,11 +38,7 @@ export function QuickAdd({ onAdd }: Props) {
           aria-label="Add ingredient"
         />
         {value && (
-          <button
-            type="submit"
-            className="qa__go"
-            aria-label={`Add ${value}`}
-          >
+          <button type="submit" className="qa__go" aria-label={`Add ${value}`}>
             add
           </button>
         )}
@@ -53,5 +51,5 @@ export function QuickAdd({ onAdd }: Props) {
         ))}
       </div>
     </div>
-  );
+  )
 }

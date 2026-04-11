@@ -31,7 +31,9 @@
   font-size: 19px;
   font-weight: 500;
   color: var(--cocoa);
-  font-variation-settings: 'SOFT' 30, 'WONK' 0;
+  font-variation-settings:
+    'SOFT' 30,
+    'WONK' 0;
   line-height: 1.2;
   letter-spacing: -0.002em;
   flex: 1;
