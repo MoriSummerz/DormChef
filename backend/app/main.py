@@ -1,9 +1,9 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from app.core.database import Base, engine
+from app.core.database import Base, check_database_connection, engine
 from app.routers import kitchen, recipes, search
 
 
@@ -22,6 +22,20 @@ async def generic_exception_handler(request: Request, exc: Exception) -> JSONRes
         status_code=500,
         content={"detail": "Internal server error"},
     )
+
+
+@app.get("/api/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/api/health/ready")
+def readiness() -> dict[str, str]:
+    try:
+        check_database_connection()
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Database unavailable") from exc
+    return {"status": "ok"}
 
 
 app.include_router(recipes.router, prefix="/api/recipes", tags=["recipes"])
