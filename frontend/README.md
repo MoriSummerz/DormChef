@@ -135,11 +135,14 @@ env files out of the build context.
 
 ### Configuration
 
-The image is currently pure-static: there is no runtime environment
-injection. When the frontend starts talking to a real backend, thread
-the API base URL through `VITE_*` variables at build time, or switch to
-a small entrypoint that writes a `config.js` from env vars before nginx
-starts.
+The image is currently built with a frontend API base URL. By default the
+application targets same-origin `/api`.
+
+For local or CI builds against a different backend, set:
+
+```bash
+VITE_API_BASE_URL=http://localhost:8000/api
+```
 
 ## Project structure
 
@@ -160,7 +163,6 @@ frontend/
 ├── eslint.config.js     # Flat-config ESLint
 ├── .prettierrc.json     # Prettier rules
 ├── .prettierignore      # Files excluded from Prettier
-├── API.md               # Backend REST contract (reference for integration)
 └── package.json         # Scripts, deps, lint-staged config
 ```
 
@@ -178,4 +180,4 @@ and a list of `Recipe`s, `matchRecipes()` ranks recipes by:
 the most blocked recipes — so "buy this one thing" is always a useful
 next step.
 
-See `API.md` for the REST contract the frontend consumes.
+The frontend runtime API base is configured in `src/lib/config.ts`.
