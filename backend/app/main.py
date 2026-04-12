@@ -1,19 +1,10 @@
-from contextlib import asynccontextmanager
-
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from app.core.database import Base, check_database_connection, engine
+from app.core.database import check_database_connection
 from app.routers import kitchen, recipes, search
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    yield
-
-
-app = FastAPI(title="DormChef API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="DormChef API", version="0.1.0")
 
 
 @app.exception_handler(Exception)
