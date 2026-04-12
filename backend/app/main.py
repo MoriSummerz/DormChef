@@ -4,7 +4,13 @@ from fastapi.responses import JSONResponse
 from app.core.database import check_database_connection
 from app.routers import kitchen, recipes, search
 
-app = FastAPI(title="DormChef API", version="0.1.0")
+app = FastAPI(
+    title="DormChef API",
+    version="0.1.0",
+    docs_url="/api/docs",
+    redoc_url="/api/redoc",
+    openapi_url="/api/openapi.json",
+)
 
 
 @app.exception_handler(Exception)
