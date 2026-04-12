@@ -1,1 +1,7 @@
 cd frontend && pnpm exec lint-staged
+
+# Backend: flake8 + bandit on staged Python files
+STAGED_PY=$(git diff --cached --name-only --diff-filter=d | grep '\.py$' || true)
+if [ -n "$STAGED_PY" ]; then
+  pre-commit run --files $STAGED_PY || exit 1
+fi

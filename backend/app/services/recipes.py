@@ -95,7 +95,7 @@ class RecipeService:
         )
 
         filtered = self._apply_filters(recipes, q=q, tag=tag)
-        page_items = filtered[offset : offset + limit]
+        page_items = filtered[offset:offset + limit]
         next_offset = offset + limit
         next_cursor = str(next_offset) if next_offset < len(filtered) else None
         return RecipePage(items=[_to_recipe_out(recipe) for recipe in page_items], next_cursor=next_cursor)
