@@ -1,14 +1,14 @@
 export type IngredientState = 'in_stock' | 'low' | 'use_soon' | 'out' | 'excluded'
+export type IngredientCategory = 'produce' | 'dairy' | 'pantry' | 'protein' | 'frozen' | 'other'
 
 export type Ingredient = {
   id: string
   name: string
   state: IngredientState
-  category?: string
-  /** Approx days until it should be used (if in fridge). Lower = more urgent. */
+  category: IngredientCategory
   useByDays?: number
-  /** Free-text amount, e.g. "half a block", "2 left" */
   amount?: string
+  updatedAt: string
 }
 
 export type RecipeIngredient = {
@@ -26,15 +26,21 @@ export type Recipe = {
   timeMinutes: number
   effort: 'easy' | 'medium' | 'involved'
   author?: string
-  tags?: string[]
+  tags: string[]
+  createdAt: string
 }
 
 export type MatchResult = {
   recipe: Recipe
   matched: string[]
   missing: string[]
-  matchPct: number // 0..1
-  usesSoonItems: string[] // names of "use soon" ingredients this recipe would consume
+  matchPct: number
+  usesSoonItems: string[]
+}
+
+export type LeverageBuy = {
+  name: string
+  unlocks: number
 }
 
 export type View =

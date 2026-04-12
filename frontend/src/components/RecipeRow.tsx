@@ -1,20 +1,28 @@
-import type { MatchResult } from '../types'
+import type { MatchResult, Recipe } from '../types'
 import './RecipeRow.css'
 
 type Props = {
-  match: MatchResult
+  recipe: Recipe
+  match?: MatchResult
   onOpen: () => void
   emphasize?: boolean
 }
 
-export function RecipeRow({ match, onOpen, emphasize }: Props) {
-  const { recipe, missing, matchPct, usesSoonItems } = match
-  const pct = Math.round(matchPct * 100)
+export function RecipeRow({ recipe, match, onOpen, emphasize }: Props) {
+  const missing = match?.missing ?? []
+  const usesSoonItems = match?.usesSoonItems ?? []
+  const pct = match ? Math.round(match.matchPct * 100) : null
 
   let matchWord = 'Ready'
-  if (missing.length === 1) matchWord = 'Missing 1'
-  else if (missing.length === 2) matchWord = 'Missing 2'
-  else if (missing.length > 2) matchWord = `Missing ${missing.length}`
+  if (!match) {
+    matchWord = recipe.effort
+  } else if (missing.length === 1) {
+    matchWord = 'Missing 1'
+  } else if (missing.length === 2) {
+    matchWord = 'Missing 2'
+  } else if (missing.length > 2) {
+    matchWord = `Missing ${missing.length}`
+  }
 
   const reason =
     usesSoonItems.length > 0
@@ -40,12 +48,14 @@ export function RecipeRow({ match, onOpen, emphasize }: Props) {
         </div>
         <div className="rec__desc">{recipe.description}</div>
         <div className="rec__foot">
-          <span
-            className={`rec__bar rec__bar--${missing.length === 0 ? 'full' : missing.length <= 2 ? 'near' : 'far'}`}
-            aria-hidden="true"
-          >
-            <span style={{ width: `${pct}%` }} />
-          </span>
+          {pct !== null && (
+            <span
+              className={`rec__bar rec__bar--${missing.length === 0 ? 'full' : missing.length <= 2 ? 'near' : 'far'}`}
+              aria-hidden="true"
+            >
+              <span style={{ width: `${pct}%` }} />
+            </span>
+          )}
           {reason && <span className="rec__reason">{reason}</span>}
         </div>
       </button>

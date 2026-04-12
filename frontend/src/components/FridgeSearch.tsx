@@ -1,18 +1,19 @@
-import { useMemo, useState } from 'react'
-import type { Recipe } from '../types'
-import { matchRecipes } from '../lib/match'
+import { useEffect, useState } from 'react'
+import type { MatchResult } from '../types'
 import { RecipeRow } from './RecipeRow'
 import './FridgeSearch.css'
 
 type Props = {
-  recipes: Recipe[]
+  onSearch: (items: string[]) => Promise<MatchResult[]>
   onBack: () => void
   onOpenRecipe: (id: string) => void
 }
 
-export function FridgeSearch({ recipes, onBack, onOpenRecipe }: Props) {
+export function FridgeSearch({ onSearch, onBack, onOpenRecipe }: Props) {
   const [input, setInput] = useState('')
   const [items, setItems] = useState<string[]>([])
+  const [results, setResults] = useState<MatchResult[]>([])
+  const [isLoading, setIsLoading] = useState(false)
 
   function addItem(name: string) {
     const n = name.trim()
@@ -26,15 +27,35 @@ export function FridgeSearch({ recipes, onBack, onOpenRecipe }: Props) {
     setItems((prev) => prev.filter((i) => i !== name))
   }
 
-  const results = useMemo(() => {
-    if (items.length === 0) return []
-    const pseudo = items.map((name, idx) => ({
-      id: `f${idx}`,
-      name,
-      state: 'in_stock' as const,
-    }))
-    return matchRecipes(recipes, pseudo).slice(0, 12)
-  }, [recipes, items])
+  useEffect(() => {
+    let active = true
+
+    async function loadResults() {
+      if (items.length === 0) {
+        setResults([])
+        return
+      }
+
+      setIsLoading(true)
+
+      try {
+        const nextResults = await onSearch(items)
+        if (active) {
+          setResults(nextResults)
+        }
+      } finally {
+        if (active) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    void loadResults()
+
+    return () => {
+      active = false
+    }
+  }, [items, onSearch])
 
   const ready = results.filter((r) => r.missing.length === 0)
   const almost = results.filter((r) => r.missing.length >= 1 && r.missing.length <= 2)
@@ -115,6 +136,7 @@ export function FridgeSearch({ recipes, onBack, onOpenRecipe }: Props) {
                   {ready.map((m) => (
                     <RecipeRow
                       key={m.recipe.id}
+                      recipe={m.recipe}
                       match={m}
                       onOpen={() => onOpenRecipe(m.recipe.id)}
                     />
@@ -135,6 +157,7 @@ export function FridgeSearch({ recipes, onBack, onOpenRecipe }: Props) {
                   {almost.map((m) => (
                     <RecipeRow
                       key={m.recipe.id}
+                      recipe={m.recipe}
                       match={m}
                       onOpen={() => onOpenRecipe(m.recipe.id)}
                     />
@@ -143,7 +166,15 @@ export function FridgeSearch({ recipes, onBack, onOpenRecipe }: Props) {
               </section>
             </>
           )}
-          {ready.length === 0 && almost.length === 0 && (
+          {isLoading && (
+            <>
+              <div className="rule-faint" />
+              <div className="fs__empty">
+                <p>Checking the kitchen…</p>
+              </div>
+            </>
+          )}
+          {!isLoading && ready.length === 0 && almost.length === 0 && (
             <>
               <div className="rule-faint" />
               <div className="fs__empty">

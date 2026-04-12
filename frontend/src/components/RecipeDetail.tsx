@@ -5,7 +5,7 @@ type Props = {
   recipe: Recipe
   ingredients: Ingredient[]
   onBack: () => void
-  onAddMissingToBuy: (name: string) => void
+  onAddMissingToBuy: (name: string) => Promise<void>
 }
 
 const norm = (s: string) => s.trim().toLowerCase()
@@ -119,7 +119,7 @@ export function RecipeDetail({ recipe, ingredients, onBack, onAddMissingToBuy }:
                   </span>
                   <span className="rd__itemname">{r.name.toLowerCase()}</span>
                   {r.amount && <span className="rd__itemamount">{r.amount}</span>}
-                  <button className="rd__buy" onClick={() => onAddMissingToBuy(r.name)}>
+                  <button className="rd__buy" onClick={() => void onAddMissingToBuy(r.name)}>
                     add to buy
                   </button>
                 </li>

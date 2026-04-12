@@ -4,7 +4,7 @@ import './AddRecipe.css'
 
 type Props = {
   onBack: () => void
-  onSave: (recipe: Omit<Recipe, 'id'>) => void
+  onSave: (recipe: Omit<Recipe, 'id' | 'createdAt' | 'tags'>) => Promise<void>
 }
 
 export function AddRecipe({ onBack, onSave }: Props) {
@@ -42,9 +42,9 @@ export function AddRecipe({ onBack, onSave }: Props) {
   const canSave =
     title.trim() && ingredients.some((i) => i.name.trim()) && steps.some((s) => s.trim())
 
-  function handleSave() {
+  async function handleSave() {
     if (!canSave) return
-    onSave({
+    await onSave({
       title: title.trim(),
       description: description.trim(),
       timeMinutes: Number(timeMinutes) || 20,
@@ -201,7 +201,7 @@ export function AddRecipe({ onBack, onSave }: Props) {
       <div className="rule-faint" />
 
       <div className="ar__foot">
-        <button className="ar__save" onClick={handleSave} disabled={!canSave}>
+        <button className="ar__save" onClick={() => void handleSave()} disabled={!canSave}>
           Save to the book
         </button>
       </div>

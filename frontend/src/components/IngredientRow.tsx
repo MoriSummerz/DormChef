@@ -3,7 +3,7 @@ import './IngredientRow.css'
 
 type Props = {
   ingredient: Ingredient
-  onCycle: () => void
+  onCycle: () => Promise<void>
   onOpen: () => void
 }
 
@@ -29,7 +29,11 @@ export function IngredientRow({ ingredient, onCycle, onOpen }: Props) {
 
   return (
     <li className={`ing ing--${state}`}>
-      <button className="ing__mark" onClick={onCycle} aria-label={`Mark ${name} as next state`}>
+      <button
+        className="ing__mark"
+        onClick={() => void onCycle()}
+        aria-label={`Mark ${name} as next state`}
+      >
         <span className={`ing__dot ing__dot--${state}`} />
       </button>
       <button className="ing__body" onClick={onOpen}>

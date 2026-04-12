@@ -4,16 +4,16 @@ import './QuickAdd.css'
 const SUGGESTED = ['Eggs', 'Yogurt', 'Spinach', 'Tomato', 'Pasta', 'Rice', 'Onion', 'Cheddar']
 
 type Props = {
-  onAdd: (name: string) => void
+  onAdd: (name: string) => Promise<void>
 }
 
 export function QuickAdd({ onAdd }: Props) {
   const [value, setValue] = useState('')
 
-  function submit(name: string) {
+  async function submit(name: string) {
     const n = name.trim()
     if (!n) return
-    onAdd(n)
+    await onAdd(n)
     setValue('')
   }
 
@@ -23,7 +23,7 @@ export function QuickAdd({ onAdd }: Props) {
         className="qa__form"
         onSubmit={(e) => {
           e.preventDefault()
-          submit(value)
+          void submit(value)
         }}
       >
         <span className="qa__plus" aria-hidden="true">
@@ -45,7 +45,7 @@ export function QuickAdd({ onAdd }: Props) {
       </form>
       <div className="qa__sugs" aria-label="Suggested">
         {SUGGESTED.map((s) => (
-          <button key={s} className="qa__sug" onClick={() => submit(s)}>
+          <button key={s} className="qa__sug" onClick={() => void submit(s)}>
             {s.toLowerCase()}
           </button>
         ))}
