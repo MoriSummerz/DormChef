@@ -1,11 +1,7 @@
 cd frontend && pnpm exec lint-staged
 
-# ── Backend: lint staged Python files ────────────────────────────────────────
+# Backend: flake8 + bandit on staged Python files
 STAGED_PY=$(git diff --cached --name-only --diff-filter=d | grep '\.py$' || true)
 if [ -n "$STAGED_PY" ]; then
-  echo "Running flake8 on staged Python files..."
-  flake8 $STAGED_PY --max-line-length=120 --extend-ignore=E203 || exit 1
-
-  echo "Running bandit on staged Python files..."
-  bandit -ll -q $STAGED_PY || exit 1
+  pre-commit run --files $STAGED_PY || exit 1
 fi
