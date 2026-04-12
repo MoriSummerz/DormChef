@@ -1,13 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
-
-from app.core.database import get_db
+from fastapi import APIRouter, Depends
 from app.schemas.search import (
     FromKitchenRequest,
     FromKitchenResponse,
     SearchByIngredientsRequest,
     SearchResponse,
 )
+from app.services.search import SearchService, get_search_service
 
 router = APIRouter()
 
@@ -15,16 +13,14 @@ router = APIRouter()
 @router.post("/by-ingredients", response_model=SearchResponse)
 def search_by_ingredients(
     body: SearchByIngredientsRequest,
-    db: Session = Depends(get_db),
+    svc: SearchService = Depends(get_search_service),
 ) -> SearchResponse:
-    # TODO: реализует Участник 2
-    raise HTTPException(status_code=501, detail="Not implemented yet")
+    return svc.search_by_ingredients(body)
 
 
 @router.post("/from-kitchen", response_model=FromKitchenResponse)
 def search_from_kitchen(
     body: FromKitchenRequest = FromKitchenRequest(),
-    db: Session = Depends(get_db),
+    svc: SearchService = Depends(get_search_service),
 ) -> FromKitchenResponse:
-    # TODO: реализует Участник 2
-    raise HTTPException(status_code=501, detail="Not implemented yet")
+    return svc.search_from_kitchen(body)
