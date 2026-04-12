@@ -1,0 +1,10 @@
+.pytest_cache
+.coverage
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+*.db
+.env
+.env.*
+tests
