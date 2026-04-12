@@ -59,6 +59,7 @@ The repository uses two GitHub Actions workflows:
 
 - `CI`: backend checks, frontend checks, Docker Compose validation, and system smoke tests
 - `Deploy`: runs after a successful `CI` workflow on `main`, syncs the tracked release tree to the remote host over SSH, writes the remote `.env`, and runs `docker compose up -d --build --remove-orphans`
+- `Performance`: a manual Locust verification workflow for the `< 200 ms` P95 requirement from the original spec
 
 Expected GitHub secrets for deployment:
 
@@ -78,6 +79,19 @@ DATABASE_URL=postgresql+psycopg2://postgres:postgres@localhost:5432/dormchef ale
 ```
 
 The backend container runs `alembic upgrade head` before starting Uvicorn, so repeat deploys stay idempotent.
+
+## Performance verification
+
+The repository includes a Locust harness at `locustfile.py` and a manual `Performance` GitHub Actions workflow. Local verification uses the stack behind nginx so the measured path matches the shipped deployment shape:
+
+```bash
+cd backend
+pip install -e ".[dev]"
+cd ..
+docker compose up -d --build
+locust -f locustfile.py --headless -u 50 -r 5 -t 30s --host http://127.0.0.1:${PUBLIC_PORT:-8080}
+docker compose down -v
+```
 
 ## Authors
 
