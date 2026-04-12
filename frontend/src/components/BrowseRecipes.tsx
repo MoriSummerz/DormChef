@@ -1,31 +1,29 @@
 import { useMemo, useState } from 'react'
-import type { Ingredient, Recipe } from '../types'
-import { matchRecipes } from '../lib/match'
+import type { MatchResult, Recipe } from '../types'
 import { RecipeRow } from './RecipeRow'
 import './BrowseRecipes.css'
 
 type Props = {
   recipes: Recipe[]
-  ingredients: Ingredient[]
+  recipeMatchesById: Record<string, MatchResult>
   onBack: () => void
   onOpenRecipe: (id: string) => void
 }
 
-export function BrowseRecipes({ recipes, ingredients, onBack, onOpenRecipe }: Props) {
+export function BrowseRecipes({ recipes, recipeMatchesById, onBack, onOpenRecipe }: Props) {
   const [q, setQ] = useState('')
-  const matched = useMemo(() => matchRecipes(recipes, ingredients), [recipes, ingredients])
 
   const filtered = useMemo(() => {
-    if (!q.trim()) return matched
+    if (!q.trim()) return recipes
     const n = q.trim().toLowerCase()
-    return matched.filter(
-      (m) =>
-        m.recipe.title.toLowerCase().includes(n) ||
-        m.recipe.description.toLowerCase().includes(n) ||
-        m.recipe.tags?.some((t) => t.toLowerCase().includes(n)) ||
-        m.recipe.ingredients.some((i) => i.name.toLowerCase().includes(n)),
+    return recipes.filter(
+      (recipe) =>
+        recipe.title.toLowerCase().includes(n) ||
+        recipe.description.toLowerCase().includes(n) ||
+        recipe.tags.some((tag) => tag.toLowerCase().includes(n)) ||
+        recipe.ingredients.some((ingredient) => ingredient.name.toLowerCase().includes(n)),
     )
-  }, [matched, q])
+  }, [recipes, q])
 
   return (
     <div className="br">
@@ -57,8 +55,13 @@ export function BrowseRecipes({ recipes, ingredients, onBack, onOpenRecipe }: Pr
 
       <section className="br__sec">
         <ul className="br__list">
-          {filtered.map((m) => (
-            <RecipeRow key={m.recipe.id} match={m} onOpen={() => onOpenRecipe(m.recipe.id)} />
+          {filtered.map((recipe) => (
+            <RecipeRow
+              key={recipe.id}
+              recipe={recipe}
+              match={recipeMatchesById[recipe.id]}
+              onOpen={() => onOpenRecipe(recipe.id)}
+            />
           ))}
         </ul>
         {filtered.length === 0 && <p className="br__empty">Nothing matches that.</p>}

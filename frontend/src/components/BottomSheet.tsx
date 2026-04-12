@@ -6,8 +6,8 @@ type Props = {
   ingredient: Ingredient | null
   recipes: Recipe[]
   onClose: () => void
-  onSetState: (id: string, state: IngredientState) => void
-  onRemove: (id: string) => void
+  onSetState: (id: string, state: IngredientState) => Promise<void>
+  onRemove: (id: string) => Promise<void>
   onOpenRecipe: (id: string) => void
 }
 
@@ -67,7 +67,7 @@ export function BottomSheet({
               <button
                 key={s.value}
                 className={`bs__state ${ingredient.state === s.value ? 'bs__state--on' : ''}`}
-                onClick={() => onSetState(ingredient.id, s.value)}
+                onClick={() => void onSetState(ingredient.id, s.value)}
               >
                 <span className={`bs__statedot bs__statedot--${s.value}`} />
                 <span className="bs__statelabel">{s.label}</span>
@@ -107,7 +107,7 @@ export function BottomSheet({
 
         <div className="rule-faint" />
         <div className="bs__foot">
-          <button className="bs__remove" onClick={() => onRemove(ingredient.id)}>
+          <button className="bs__remove" onClick={() => void onRemove(ingredient.id)}>
             Remove from kitchen
           </button>
         </div>

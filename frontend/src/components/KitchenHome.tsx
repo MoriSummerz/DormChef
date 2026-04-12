@@ -1,6 +1,5 @@
-import { useMemo, useState } from 'react'
-import type { Ingredient, IngredientState, Recipe } from '../types'
-import { leverageBuys, matchRecipes } from '../lib/match'
+import { useState } from 'react'
+import type { Ingredient, LeverageBuy, MatchResult } from '../types'
 import { RecipeRow } from './RecipeRow'
 import { IngredientRow } from './IngredientRow'
 import { QuickAdd } from './QuickAdd'
@@ -8,10 +7,11 @@ import './KitchenHome.css'
 
 type Props = {
   ingredients: Ingredient[]
-  recipes: Recipe[]
+  searchResults: MatchResult[]
+  leverageBuys: LeverageBuy[]
   onOpenRecipe: (id: string) => void
-  onAddIngredient: (name: string) => string | null
-  onCycleState: (id: string) => void
+  onAddIngredient: (name: string) => Promise<string | null>
+  onCycleState: (id: string) => Promise<void>
   onOpenIngredient: (id: string) => void
   onOpenAddRecipe: () => void
   onOpenFridgeSearch: () => void
@@ -21,7 +21,8 @@ type Props = {
 export function KitchenHome(props: Props) {
   const {
     ingredients,
-    recipes,
+    searchResults,
+    leverageBuys,
     onOpenRecipe,
     onAddIngredient,
     onCycleState,
@@ -34,19 +35,14 @@ export function KitchenHome(props: Props) {
   const [rescueMode, setRescueMode] = useState(false)
   const [flash, setFlash] = useState<string | null>(null)
 
-  const matches = useMemo(() => matchRecipes(recipes, ingredients), [recipes, ingredients])
-
-  const cookNow = matches.filter((m) => m.missing.length === 0)
-  const almostThere = matches.filter((m) => m.missing.length >= 1 && m.missing.length <= 2)
+  const cookNow = searchResults.filter((m) => m.missing.length === 0)
+  const almostThere = searchResults.filter((m) => m.missing.length >= 1 && m.missing.length <= 2)
 
   const useSoon = ingredients
     .filter((i) => i.state === 'use_soon')
     .sort((a, b) => (a.useByDays ?? 99) - (b.useByDays ?? 99))
 
   const inStock = ingredients.filter((i) => i.state === 'in_stock' || i.state === 'low')
-
-  const leverage = useMemo(() => leverageBuys(recipes, ingredients, 4), [recipes, ingredients])
-
   const sortedCookNow = rescueMode
     ? [...cookNow].sort((a, b) => b.usesSoonItems.length - a.usesSoonItems.length)
     : cookNow
@@ -71,16 +67,16 @@ export function KitchenHome(props: Props) {
     useSoon.length > 0
       ? `${useSoon.length} ${useSoon.length === 1 ? 'ingredient' : 'ingredients'} to use soon`
       : null,
-    leverage.length > 0 && almostThere.length > 0
-      ? `${leverage
+    leverageBuys.length > 0 && almostThere.length > 0
+      ? `${leverageBuys
           .slice(0, 2)
           .map((l) => l.name.toLowerCase())
           .join(' + ')} would unlock ${almostThere.length} more`
       : null,
   ].filter(Boolean) as string[]
 
-  function handleAdd(name: string) {
-    const kind = onAddIngredient(name)
+  async function handleAdd(name: string) {
+    const kind = await onAddIngredient(name)
     if (kind === 'added') {
       setFlash(`Added ${name.toLowerCase()}`)
     } else if (kind === 'restocked') {
@@ -202,6 +198,7 @@ export function KitchenHome(props: Props) {
             {sortedCookNow.map((m) => (
               <RecipeRow
                 key={m.recipe.id}
+                recipe={m.recipe}
                 match={m}
                 onOpen={() => onOpenRecipe(m.recipe.id)}
                 emphasize={rescueMode && m.usesSoonItems.length > 0}
@@ -221,14 +218,19 @@ export function KitchenHome(props: Props) {
             </div>
             <ul className="rec-list">
               {almostThere.map((m) => (
-                <RecipeRow key={m.recipe.id} match={m} onOpen={() => onOpenRecipe(m.recipe.id)} />
+                <RecipeRow
+                  key={m.recipe.id}
+                  recipe={m.recipe}
+                  match={m}
+                  onOpen={() => onOpenRecipe(m.recipe.id)}
+                />
               ))}
             </ul>
           </section>
         </>
       )}
 
-      {leverage.length > 0 && (
+      {leverageBuys.length > 0 && (
         <>
           <div className="rule-faint" />
           <section className="sec sec--buy">
@@ -237,7 +239,7 @@ export function KitchenHome(props: Props) {
               <span className="sec__note">small adds, big payoff</span>
             </div>
             <ul className="buy-list">
-              {leverage.map((b) => (
+              {leverageBuys.map((b) => (
                 <li key={b.name} className="buy-row">
                   <span className="buy-row__name">{b.name}</span>
                   <span className="buy-row__gain">
@@ -263,5 +265,3 @@ export function KitchenHome(props: Props) {
     </div>
   )
 }
-
-export type { IngredientState }
