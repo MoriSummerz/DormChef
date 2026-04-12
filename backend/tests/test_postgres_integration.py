@@ -21,6 +21,7 @@ pytestmark = pytest.mark.skipif(
 def _alembic_config(database_url: str) -> Config:
     config = Config("alembic.ini")
     config.set_main_option("sqlalchemy.url", database_url)
+    config.attributes["database_url"] = database_url
     return config
 
 
