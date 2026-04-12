@@ -1,183 +1,67 @@
-# DormChef — Frontend
+# DormChef Frontend
 
-The web client for DormChef: a dorm-friendly cooking helper that matches the
-ingredients you already have against recipes so you waste less food.
-
-Built with **React 19 + TypeScript + Vite**, using **pnpm** for package
-management, **ESLint** + **Prettier** for code quality, and **Husky** +
-**lint-staged** for pre-commit enforcement.
+The frontend is a React and TypeScript client for DormChef. It hydrates recipes, kitchen inventory, and ingredient searches from the FastAPI backend instead of shipping mock data.
 
 ## Prerequisites
 
-- **Node.js** 20+
-- **pnpm** 9+ (`npm install -g pnpm` or [other install methods](https://pnpm.io/installation))
+- Node.js 20+
+- pnpm 9+
 
-## Getting started
+## Commands
 
-```bash
-cd frontend
-pnpm install
-```
+Run these commands from `frontend/`:
 
-`pnpm install` also runs the `prepare` script, which installs the Husky
-pre-commit hook into the repository's `.git/hooks` path. No extra setup
-is needed — cloning + installing is enough to activate the hook.
+| Command              | Purpose                                        |
+| -------------------- | ---------------------------------------------- |
+| `pnpm install`       | Install dependencies and set up the Husky hook |
+| `pnpm run dev`       | Start the Vite dev server                      |
+| `pnpm run lint`      | Run ESLint                                     |
+| `pnpm run typecheck` | Run the TypeScript project checks              |
+| `pnpm run build`     | Produce the production bundle                  |
+| `pnpm run preview`   | Serve the built bundle locally                 |
 
-## Common commands
+## Runtime configuration
 
-All commands are run from the `frontend/` directory.
+The browser client reads its API base URL from `src/lib/config.ts`.
 
-| Command             | What it does                                         |
-| ------------------- | ---------------------------------------------------- |
-| `pnpm dev`          | Start the Vite dev server with HMR                   |
-| `pnpm build`        | Typecheck (`tsc -b`) then produce a production build |
-| `pnpm preview`      | Serve the built `dist/` locally                      |
-| `pnpm lint`         | Run ESLint across the project                        |
-| `pnpm lint:fix`     | Run ESLint with `--fix`                              |
-| `pnpm format`       | Format all files with Prettier                       |
-| `pnpm format:check` | Check formatting without writing (used in CI)        |
-| `pnpm typecheck`    | Run TypeScript project-references typecheck, no emit |
-
-## Code quality
-
-### ESLint
-
-Flat-config ESLint 9 in `eslint.config.js`, extending:
-
-- `@eslint/js` recommended
-- `typescript-eslint` recommended
-- `eslint-plugin-react-hooks`
-- `eslint-plugin-react-refresh` (Vite preset)
-- `eslint-config-prettier` — disables rules that would conflict with Prettier
-
-### Prettier
-
-Configured in `.prettierrc.json`:
-
-- no semicolons, single quotes, trailing commas
-- 100-char print width, 2-space tabs, LF line endings
-
-Files excluded from formatting live in `.prettierignore` (`dist`,
-`node_modules`, `pnpm-lock.yaml`, ...).
-
-### Pre-commit hook (Husky + lint-staged)
-
-Husky is installed at the repository root from the frontend's `prepare`
-script so the hook works across this monorepo-style layout:
-
-```json
-"prepare": "cd .. && husky frontend/.husky"
-```
-
-The hook (`frontend/.husky/pre-commit`) runs `lint-staged`, which — per
-the config in `package.json` — applies:
-
-- `eslint --fix` + `prettier --write` on staged `.ts/.tsx/.js/.jsx`
-- `prettier --write` on staged `.json/.css/.md/.html/.yml/.yaml`
-
-If the hook doesn't trigger after a fresh clone, run `pnpm install` from
-`frontend/` once to re-run `prepare`.
-
-## Continuous integration
-
-`.github/workflows/frontend.yml` runs on pushes and PRs that touch
-`frontend/**` or `docker-compose.yml`. It runs two jobs:
-
-1. **quality** — `format:check`, `lint`, `typecheck`, `pnpm build`.
-2. **docker** — builds the production Docker image from `frontend/Dockerfile`
-   (no push). Only runs if `quality` passes.
-
-Any step failing blocks the PR.
-
-## Deployment
-
-The frontend ships as a static SPA served by nginx out of a single
-container image. Everything you need lives in `frontend/Dockerfile`,
-`frontend/nginx.conf`, and the root `docker-compose.yml`.
-
-### Build the image directly
+- Default: same-origin `/api`
+- Override for local development:
 
 ```bash
-docker build -t dormchef-frontend:latest ./frontend
-docker run --rm -p 8080:80 dormchef-frontend:latest
-# → http://localhost:8080
+VITE_API_BASE_URL=http://localhost:8000/api pnpm run dev
 ```
 
-### Run with Docker Compose
+## Quality checks
 
-From the **repository root**:
+Frontend quality gates run in the repository-level `CI` workflow:
 
-```bash
-docker compose up -d --build    # build + start in background
-docker compose logs -f frontend # follow logs
-docker compose down             # stop and remove
-```
+1. `pnpm run format:check`
+2. `pnpm run lint`
+3. `pnpm run typecheck`
+4. `pnpm run build`
 
-The compose file publishes the container's port 80 on host port `8080`.
-Change the mapping in `docker-compose.yml` if you need a different port.
+The same workflow then brings up the full Docker Compose stack and verifies that nginx can reach the backend through `/api`.
 
-### How the image is built
+## Docker image
 
-`frontend/Dockerfile` is a two-stage build:
+`frontend/Dockerfile` builds the static bundle and serves it with nginx.
 
-1. **build** (`node:22-alpine`) — enables corepack, installs deps with
-   `pnpm install --frozen-lockfile`, runs `pnpm build`, producing `dist/`.
-2. **runtime** (`nginx:1.27-alpine`) — copies `dist/` into
-   `/usr/share/nginx/html` and drops in `nginx.conf`, which:
-   - serves `index.html` with `try_files ... /index.html` so SPA routes
-     resolve correctly on refresh / deep links,
-   - sets a 7-day immutable cache header on hashed static assets,
-   - forces `Cache-Control: no-cache` on `index.html` so new deploys are
-     picked up immediately.
+- Build stage: `node:22-alpine`, `HUSKY=0 pnpm install --frozen-lockfile`, `pnpm build`
+- Runtime stage: `nginx:1.27-alpine`
 
-`frontend/.dockerignore` keeps `node_modules`, `dist`, `.git`, and local
-env files out of the build context.
+`frontend/nginx.conf` serves the SPA and proxies `/api` directly to `http://backend:8000` without rewriting the request path.
 
-### Configuration
+## Main frontend files
 
-The image is currently built with a frontend API base URL. By default the
-application targets same-origin `/api`.
-
-For local or CI builds against a different backend, set:
-
-```bash
-VITE_API_BASE_URL=http://localhost:8000/api
-```
-
-## Project structure
-
-```
+```text
 frontend/
-├── .husky/              # Husky pre-commit hook (installed by `prepare`)
-├── public/              # Static assets served as-is by Vite
 ├── src/
-│   ├── assets/          # Images and SVGs imported from components
-│   ├── lib/             # Pure helpers (e.g. match.ts — recipe matcher)
-│   ├── App.tsx          # Root component
-│   ├── main.tsx         # App entry point — mounts React to #root
-│   ├── App.css          # Component-level styles
-│   └── index.css        # Global styles and design tokens
-├── index.html           # Vite HTML entry
-├── vite.config.ts       # Vite config
-├── tsconfig*.json       # TS project references (app + node)
-├── eslint.config.js     # Flat-config ESLint
-├── .prettierrc.json     # Prettier rules
-├── .prettierignore      # Files excluded from Prettier
-└── package.json         # Scripts, deps, lint-staged config
+│   ├── components/   Screen and shared UI components
+│   ├── lib/api.ts    Typed backend API client and payload mappers
+│   ├── lib/config.ts Runtime API base URL handling
+│   ├── types.ts      Frontend domain types
+│   ├── App.tsx       App state and screen routing
+│   └── index.css     Global styles
+├── nginx.conf        Static hosting and `/api` proxy config
+└── Dockerfile        Production image build
 ```
-
-## Domain overview
-
-The core idea lives in `src/lib/match.ts`: given a list of `Ingredient`s
-(with a freshness `state` like `fresh`, `use_soon`, `out`, `excluded`)
-and a list of `Recipe`s, `matchRecipes()` ranks recipes by:
-
-1. fewest missing required ingredients,
-2. most `use_soon` items rescued (waste prevention),
-3. shortest cooking time.
-
-`leverageBuys()` then suggests which missing ingredients would unlock
-the most blocked recipes — so "buy this one thing" is always a useful
-next step.
-
-The frontend runtime API base is configured in `src/lib/config.ts`.
