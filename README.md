@@ -33,8 +33,11 @@ VITE_API_BASE_URL=http://localhost:8000/api pnpm run dev
 ```bash
 cd backend
 pip install -e ".[dev]"
+pre-commit install --hook-type pre-push
 pytest tests --cov=app --cov-report=term-missing --cov-fail-under=70 -v
 ```
+
+The repository includes a tracked `.pre-commit-config.yaml` with the spec's pre-push `flake8` and `bandit` gate. After installing the hook once, every `git push` runs the same checks locally before the remote CI starts.
 
 The backend runtime expects a synchronous PostgreSQL URL such as:
 
